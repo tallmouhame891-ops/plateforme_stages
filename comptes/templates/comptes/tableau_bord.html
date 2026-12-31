@@ -1,0 +1,45 @@
+{% extends "comptes/base.html" %}
+
+{% block titre %}Tableau de bord{% endblock %}
+
+{% block contenu %}
+<h1 class="h3 mb-4">Tableau de bord</h1>
+
+<div class="row mb-3">
+    {% for titre, valeur in cartes %}
+        <div class="col-md-4 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <div class="display-6">{{ valeur }}</div>
+                    <div class="text-muted">{{ titre }}</div>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<div class="row">
+    {% for titre, lignes in repartitions %}
+        <div class="col-md-4 mb-3">
+            <h2 class="h6">{{ titre }}</h2>
+            <table class="table table-sm">
+                {% for libelle, n in lignes %}
+                    <tr><td>{{ libelle }}</td><td class="text-end">{{ n }}</td></tr>
+                {% endfor %}
+            </table>
+        </div>
+    {% endfor %}
+</div>
+
+<div class="mt-3">
+    {% if user.est_etudiant %}
+        <a href="{% url 'offres:liste' %}" class="btn btn-primary">Chercher une offre</a>
+        <a href="{% url 'candidatures:mes_candidatures' %}" class="btn btn-outline-primary">Mes candidatures</a>
+    {% elif user.est_entreprise %}
+        <a href="{% url 'offres:creer' %}" class="btn btn-primary">Publier une offre</a>
+        <a href="{% url 'offres:mes_offres' %}" class="btn btn-outline-primary">Mes offres</a>
+    {% else %}
+        <a href="{% url 'admin:index' %}" class="btn btn-primary">Administration des comptes et des offres</a>
+    {% endif %}
+</div>
+{% endblock %}

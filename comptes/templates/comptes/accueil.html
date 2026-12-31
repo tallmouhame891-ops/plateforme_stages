@@ -1,0 +1,69 @@
+{% extends "comptes/base.html" %}
+{% load static %}
+
+{% block titre %}Accueil{% endblock %}
+
+{% block contenu %}
+<div class="hero mb-5 text-center">
+    <h1 class="display-5 fw-bold">Plateforme de gestion des stages et offres d'emploi</h1>
+    <p class="lead mb-4">Trouvez votre stage ou votre premier emploi, ou recrutez de nouveaux talents.</p>
+    {% if user.is_authenticated %}
+        <p>Bienvenue, <strong>{{ user.username }}</strong> !</p>
+        <a class="btn btn-light btn-lg me-2" href="{% url 'offres:liste' %}">Voir les offres</a>
+        <a class="btn btn-outline-light btn-lg" href="{% url 'comptes:tableau_de_bord' %}">Mon tableau de bord</a>
+    {% else %}
+        <a class="btn btn-light btn-lg me-2" href="{% url 'comptes:inscription' %}">Créer un compte</a>
+        <a class="btn btn-outline-light btn-lg" href="{% url 'comptes:connexion' %}">Se connecter</a>
+    {% endif %}
+
+    <div class="equipe mt-5">
+        <p class="equipe-titre">Notre équipe</p>
+        <div class="d-flex flex-wrap justify-content-center gap-4">
+            {% for membre in equipe %}
+                <div class="membre">
+                    <div class="avatar">{{ membre.initiale }}<img src="{% static membre.photo %}" alt="{{ membre.nom }}" onerror="this.remove()"></div>
+                    <div class="membre-nom">{{ membre.nom }}</div>
+                    <div class="membre-role">{{ membre.role }}</div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="row text-center mb-5">
+    <div class="col-md-4 mb-3">
+        <div class="card h-100"><div class="card-body">
+            <div class="icone">🎓</div>
+            <h2 class="h5">Étudiants</h2>
+            <p class="text-muted mb-0">Cherchez des offres, postulez en un clic et suivez l'avancement de vos candidatures.</p>
+        </div></div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card h-100"><div class="card-body">
+            <div class="icone">🏢</div>
+            <h2 class="h5">Entreprises</h2>
+            <p class="text-muted mb-0">Publiez vos offres, recevez les candidatures et choisissez vos futurs collaborateurs.</p>
+        </div></div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card h-100"><div class="card-body">
+            <div class="icone">🛡️</div>
+            <h2 class="h5">Administration</h2>
+            <p class="text-muted mb-0">Gérez les comptes, modérez les offres et suivez les statistiques de la plateforme.</p>
+        </div></div>
+    </div>
+</div>
+
+<h2 class="h4 titre-section">Dernières offres</h2>
+{% for offre in dernieres_offres %}
+    <div class="card offre-carte mb-2">
+        <div class="card-body">
+            <h3 class="h6 mb-1"><a href="{% url 'offres:detail' offre.pk %}" class="text-decoration-none">{{ offre.titre }}</a></h3>
+            <span class="badge bg-primary">{{ offre.get_type_offre_display }}</span>
+            <span class="text-muted">{{ offre.entreprise.nom }} · {{ offre.localisation }}</span>
+        </div>
+    </div>
+{% empty %}
+    <p class="text-muted">Aucune offre publiée pour le moment.</p>
+{% endfor %}
+{% endblock %}

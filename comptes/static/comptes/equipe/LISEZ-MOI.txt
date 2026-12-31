@@ -1,0 +1,8 @@
+Photos de l'equipe
+==================
+Copie ici les 5 photos du groupe, avec exactement ces noms :
+
+    membre1.jpg   membre2.jpg   membre3.jpg   membre4.jpg   membre5.jpg
+
+(photos carrees de preference). Puis actualise la page d'accueil avec Ctrl + F5.
+Pour changer les noms et les roles : ouvre comptes/views.py et modifie la liste EQUIPE.

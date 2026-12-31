@@ -1,0 +1,31 @@
+{% extends "comptes/base.html" %}
+
+{% block titre %}Mes candidatures{% endblock %}
+
+{% block contenu %}
+<h1 class="h3 mb-3">Mes candidatures</h1>
+
+{% if candidatures %}
+<div class="table-responsive">
+<table class="table table-striped align-middle">
+    <thead>
+        <tr><th>Offre</th><th>Entreprise</th><th>Envoyée le</th><th>Statut</th></tr>
+    </thead>
+    <tbody>
+    {% for c in candidatures %}
+        <tr>
+            <td><a href="{% url 'offres:detail' c.offre.pk %}">{{ c.offre.titre }}</a></td>
+            <td>{{ c.offre.entreprise.nom }}</td>
+            <td>{{ c.date_candidature|date:"d/m/Y" }}</td>
+            <td>
+                <span class="badge {% if c.statut == 'acceptee' %}bg-success{% elif c.statut == 'refusee' %}bg-danger{% elif c.statut == 'en_cours' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ c.get_statut_display }}</span>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% else %}
+    <div class="alert alert-info">Vous n'avez pas encore postulé. <a href="{% url 'offres:liste' %}">Voir les offres</a></div>
+{% endif %}
+{% endblock %}
