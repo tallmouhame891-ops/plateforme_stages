@@ -1,0 +1,51 @@
+{% extends "comptes/base.html" %}
+
+{% block titre %}{{ offre.titre }}{% endblock %}
+
+{% block contenu %}
+<a href="{% url 'offres:liste' %}">&larr; Retour aux offres</a>
+
+<div class="card mt-3">
+    <div class="card-body">
+        <h1 class="h3">{{ offre.titre }}</h1>
+        <p>
+            <span class="badge bg-primary">{{ offre.get_type_offre_display }}</span>
+            <span class="badge bg-secondary">{{ offre.get_secteur_display }}</span>
+            {% if not offre.est_ouverte %}
+                <span class="badge bg-dark">{{ offre.get_statut_display }}</span>
+            {% endif %}
+        </p>
+        <p class="text-muted">
+            {{ offre.entreprise.nom }} · {{ offre.localisation }}<br>
+            Publiée le {{ offre.date_publication|date:"d/m/Y" }} · Date limite : {{ offre.date_limite|date:"d/m/Y" }}
+        </p>
+        <p style="white-space: pre-line;">{{ offre.description }}</p>
+    </div>
+</div>
+
+<div class="mt-4">
+    {% if est_proprietaire %}
+        <a class="btn btn-outline-primary" href="{% url 'offres:modifier' offre.pk %}">Modifier</a>
+        <a class="btn btn-outline-secondary" href="{% url 'candidatures:candidatures_offre' offre.pk %}">Voir les candidatures</a>
+    {% elif peut_postuler %}
+        <form method="post" action="{% url 'candidatures:postuler' offre.pk %}">
+            {% csrf_token %}
+            <div class="mb-2">
+                <label for="message" class="form-label">Message pour l'entreprise (facultatif)</label>
+                <textarea id="message" name="message" rows="3" class="form-control"></textarea>
+            </div>
+            <button type="submit" class="btn btn-success">Envoyer ma candidature</button>
+        </form>
+    {% elif deja_postule %}
+        <div class="alert alert-info">Vous avez déjà postulé à cette offre.
+            <a href="{% url 'candidatures:mes_candidatures' %}">Voir mes candidatures</a></div>
+    {% elif not user.is_authenticated %}
+        <div class="alert alert-info">
+            <a href="{% url 'comptes:connexion' %}?next={{ request.path }}">Connectez-vous</a>
+            en tant qu'étudiant pour postuler.
+        </div>
+    {% elif user.est_etudiant %}
+        <div class="alert alert-warning">Cette offre n'est plus ouverte aux candidatures.</div>
+    {% endif %}
+</div>
+{% endblock %}
